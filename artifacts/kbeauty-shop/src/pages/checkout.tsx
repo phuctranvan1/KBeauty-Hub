@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { useLocation } from "wouter";
 import { 
@@ -74,6 +74,14 @@ export default function Checkout() {
 
   const paymentMethod = form.watch("paymentMethod");
 
+  const cartIsEmpty = !cart || cart.items.length === 0;
+
+  useEffect(() => {
+    if (cartIsEmpty && !isLoadingCart) {
+      setLocation("/cart");
+    }
+  }, [cartIsEmpty, isLoadingCart, setLocation]);
+
   if (isLoadingCart) {
     return (
       <Layout>
@@ -84,8 +92,7 @@ export default function Checkout() {
     );
   }
 
-  if (!cart || cart.items.length === 0) {
-    setLocation("/cart");
+  if (cartIsEmpty) {
     return null;
   }
 
