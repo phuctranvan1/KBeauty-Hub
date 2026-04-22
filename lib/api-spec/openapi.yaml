@@ -1,36 +1,560 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: K-Beauty Shop API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: catalog
+  - name: cart
+  - name: orders
+  - name: support
+  - name: chat
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
           content:
             application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [catalog]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
               schema:
-                $ref: "#/components/schemas/HealthStatus"
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+
+  /banners:
+    get:
+      operationId: listBanners
+      tags: [catalog]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Banner" }
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [catalog]
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: skinType
+          schema: { type: string }
+        - in: query
+          name: concern
+          schema: { type: string }
+        - in: query
+          name: minPrice
+          schema: { type: number }
+        - in: query
+          name: maxPrice
+          schema: { type: number }
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [popular, newest, priceAsc, priceDesc, rating]
+        - in: query
+          name: featured
+          schema: { type: boolean }
+        - in: query
+          name: bestseller
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Product" }
+                  total: { type: integer }
+
+  /products/{slug}:
+    get:
+      operationId: getProduct
+      tags: [catalog]
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductDetail" }
+        "404":
+          description: Not found
+
+  /products/trending:
+    get:
+      operationId: trendingProducts
+      tags: [catalog]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+
+  /reviews/{productId}:
+    get:
+      operationId: listReviews
+      tags: [catalog]
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Review" }
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      responses:
+        "204":
+          description: Cleared
+
+  /cart/items:
+    post:
+      operationId: addCartItem
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, quantity]
+              properties:
+                productId: { type: integer }
+                quantity: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+
+  /cart/items/{itemId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+
+  /promo/apply:
+    post:
+      operationId: applyPromoCode
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+        "404":
+          description: Invalid code
+
+  /checkout:
+    post:
+      operationId: checkout
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, shippingName, shippingAddress, shippingCity, shippingZip, shippingCountry, paymentMethod]
+              properties:
+                email: { type: string }
+                shippingName: { type: string }
+                shippingAddress: { type: string }
+                shippingCity: { type: string }
+                shippingZip: { type: string }
+                shippingCountry: { type: string }
+                phone: { type: string }
+                paymentMethod: { type: string, enum: [card, paypal, kakaopay] }
+                cardLast4: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+
+  /orders/{orderNumber}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      parameters:
+        - in: path
+          name: orderNumber
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "404":
+          description: Not found
+
+  /orders/lookup:
+    post:
+      operationId: lookupOrder
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderNumber, email]
+              properties:
+                orderNumber: { type: string }
+                email: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "404":
+          description: Not found
+
+  /support/contact:
+    post:
+      operationId: submitContact
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name: { type: string }
+                email: { type: string }
+                subject: { type: string }
+                message: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticketId: { type: string }
+
+  /support/faqs:
+    get:
+      operationId: listFaqs
+      tags: [support]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Faq" }
+
+  /chat:
+    post:
+      operationId: chatMessage
+      tags: [chat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [user, assistant, system] }
+                      content: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reply]
+                properties:
+                  reply: { type: string }
+                  recommendations:
+                    type: array
+                    items: { $ref: "#/components/schemas/Product" }
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    Category:
+      type: object
+      required: [id, slug, name, description, productCount]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        imageUrl: { type: string }
+        productCount: { type: integer }
+
+    Banner:
+      type: object
+      required: [id, title, subtitle, imageUrl, ctaLabel, ctaHref]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        subtitle: { type: string }
+        imageUrl: { type: string }
+        ctaLabel: { type: string }
+        ctaHref: { type: string }
+        accentColor: { type: string }
+
+    Product:
+      type: object
+      required: [id, slug, name, brand, price, imageUrl, categorySlug, rating, reviewCount]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        koreanName: { type: string }
+        brand: { type: string }
+        price: { type: number }
+        compareAtPrice: { type: number }
+        imageUrl: { type: string }
+        categorySlug: { type: string }
+        skinTypes:
+          type: array
+          items: { type: string }
+        concerns:
+          type: array
+          items: { type: string }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        badge: { type: string }
+        isBestseller: { type: boolean }
+        isNew: { type: boolean }
+
+    ProductDetail:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          required: [description, ingredients, howToUse, gallery]
+          properties:
+            description: { type: string }
+            ingredients: { type: string }
+            howToUse: { type: string }
+            volume: { type: string }
+            gallery:
+              type: array
+              items: { type: string }
+            relatedProducts:
+              type: array
+              items: { $ref: "#/components/schemas/Product" }
+
+    Review:
+      type: object
+      required: [id, author, rating, title, body, createdAt]
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        rating: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        skinType: { type: string }
+        createdAt: { type: string }
+
+    CartItem:
+      type: object
+      required: [id, productId, name, brand, price, imageUrl, quantity, slug]
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        brand: { type: string }
+        price: { type: number }
+        imageUrl: { type: string }
+        quantity: { type: integer }
+
+    Cart:
+      type: object
+      required: [items, subtotal, discount, shipping, total, itemCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CartItem" }
+        subtotal: { type: number }
+        discount: { type: number }
+        shipping: { type: number }
+        total: { type: number }
+        itemCount: { type: integer }
+        promoCode: { type: string }
+
+    OrderItem:
+      type: object
+      required: [productId, name, brand, price, quantity, imageUrl]
+      properties:
+        productId: { type: integer }
+        name: { type: string }
+        brand: { type: string }
+        price: { type: number }
+        quantity: { type: integer }
+        imageUrl: { type: string }
+
+    Order:
+      type: object
+      required: [id, orderNumber, status, email, shippingName, shippingAddress, shippingCity, shippingZip, shippingCountry, items, subtotal, discount, shipping, total, paymentMethod, createdAt]
+      properties:
+        id: { type: integer }
+        orderNumber: { type: string }
+        status: { type: string, enum: [pending, paid, shipped, delivered, cancelled] }
+        email: { type: string }
+        shippingName: { type: string }
+        shippingAddress: { type: string }
+        shippingCity: { type: string }
+        shippingZip: { type: string }
+        shippingCountry: { type: string }
+        phone: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItem" }
+        subtotal: { type: number }
+        discount: { type: number }
+        shipping: { type: number }
+        total: { type: number }
+        paymentMethod: { type: string }
+        promoCode: { type: string }
+        createdAt: { type: string }
+
+    Faq:
+      type: object
+      required: [id, category, question, answer]
+      properties:
+        id: { type: integer }
+        category: { type: string }
+        question: { type: string }
+        answer: { type: string }

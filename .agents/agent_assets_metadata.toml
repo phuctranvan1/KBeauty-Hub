@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "G4QBeZLlczYlAYxSfKD9p"
+uri = "file://artifacts/kbeauty-shop/public/images/hero-boutique.png"
+type = "image"
+title = "Hero boutique interior"
+
+[[generated]]
+id = "UOsu9Wlmf448iRBSZgG2L"
+uri = "file://artifacts/kbeauty-shop/public/images/about-story.png"
+type = "image"
+title = "About brand story"
+
+[[generated]]
+id = "Ype8iVMQfcrsv9duiag0l"
+uri = "file://artifacts/kbeauty-shop/public/images/category-skincare.png"
+type = "image"
+title = "Skincare category banner"
+
+[[generated]]
+id = "3ugl4jM285_5l9FBj5kXP"
+uri = "file://artifacts/kbeauty-shop/public/images/category-makeup.png"
+type = "image"
+title = "Makeup category banner"

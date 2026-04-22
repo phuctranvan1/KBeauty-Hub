@@ -1,27 +1,45 @@
-# Workspace
+# Soomu — K-Beauty Shop
 
-## Overview
+A full-featured Korean cosmetics e-commerce web shop built on the pnpm monorepo template.
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Brand
+"Soomu" (숨, "breath") — curated Korean beauty: serums, ampoules, cleansers, sheet masks, sunscreen, makeup. Voice: serene, tactile, Cheongdam-dong boutique meets Glossier polish.
 
-## Stack
+## Architecture
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Monorepo**: pnpm workspace (catalogs in `pnpm-workspace.yaml`).
+- **API**: `artifacts/api-server` — Express + Clerk middleware + Drizzle/Postgres. Mounted under `/api` via path-based artifact routing.
+- **Web**: `artifacts/kbeauty-shop` — React + Vite + Wouter + TanStack Query + shadcn/ui + Tailwind + Framer Motion + Clerk. Mounted at `/`.
+- **Shared libs**:
+  - `lib/api-spec` — OpenAPI 3.1 source of truth (`openapi.yaml`).
+  - `lib/api-zod` — generated Zod schemas (`pnpm --filter @workspace/api-zod run codegen`).
+  - `lib/api-client-react` — generated TanStack Query React hooks.
+  - `lib/db` — Drizzle ORM schema (catalog, commerce, support).
+- **Scripts**: `scripts/src/seed-shop.ts` seeds categories, products, banners, reviews, promo codes, and FAQs.
 
-## Key Commands
+## Auth (Clerk)
+- Custom-styled `/sign-in/*?` and `/sign-up/*?` routes; modal sign-in for header CTAs.
+- Public browsing; only `/account` is gated.
+- Guest cart via `kb_guest` httpOnly cookie; authenticated cart keyed by `user:{clerkUserId}`.
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+## API Surface (selected)
+- `GET /api/categories`, `/api/banners`, `/api/products?...`, `/api/products/:slug`, `/api/products/trending`, `/api/reviews/:productId`
+- Cart: `GET/DELETE /api/cart`, `POST /api/cart/items`, `PATCH/DELETE /api/cart/items/:itemId`, `POST /api/promo/apply`
+- Orders: `POST /api/checkout`, `GET /api/orders`, `GET /api/orders/:orderNumber`, `POST /api/orders/lookup`
+- Support: `GET /api/support/faqs`, `POST /api/support/contact`
+- Chat: `POST /api/chat` — uses OPENAI_API_KEY when present, otherwise keyword-based fallback. Always returns product recommendations.
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Cart Math
+- Free shipping at $50+ subtotal-after-discount; otherwise $6.95.
+- Promo codes: `WELCOME10` (10%), `GLOW20` (20% over $80), `FREESHIP` ($6.95 off).
+
+## Workflow Commands
+- Seed DB: `pnpm --filter @workspace/scripts run seed-shop`
+- DB push: `pnpm --filter @workspace/db run push`
+- API codegen: `pnpm --filter @workspace/api-zod run codegen` (also rebuilds React hooks)
+- Typecheck all libs: `pnpm -w run typecheck:libs`
+
+## Pages
+Home, Shop (filters/sort), Product detail, Category landings, Search, Cart, Checkout, Order confirmation, Account (Clerk-gated), Track (guest order lookup), Sign-in/up, About, Policy (tabbed), Contact, Support center (FAQ), 404.
+
+Floating "Sora" AI chat widget on every page.
