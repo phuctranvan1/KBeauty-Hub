@@ -1,16 +1,17 @@
 import { Layout } from "@/components/layout/Layout";
 import { useUser, useClerk } from "@clerk/react";
-import { useListOrders } from "@workspace/api-client-react";
+import { useListOrders, useGetLoyalty } from "@workspace/api-client-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { Package, User, MapPin, LogOut } from "lucide-react";
+import { Package, User, MapPin, LogOut, Sparkles, Gift, TrendingUp } from "lucide-react";
 
 export default function Account() {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
   const { data: orders, isLoading: isLoadingOrders } = useListOrders();
+  const { data: loyalty } = useGetLoyalty();
 
   if (!isLoaded) {
     return <Layout><div className="min-h-[50vh]" /></Layout>;
@@ -27,8 +28,9 @@ export default function Account() {
 
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Tabs defaultValue="orders" className="w-full">
-          <TabsList className="grid w-full md:w-[400px] grid-cols-3 mb-8 bg-muted/50 p-1">
+          <TabsList className="grid w-full md:w-[560px] grid-cols-4 mb-8 bg-muted/50 p-1">
             <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="loyalty" data-testid="tab-loyalty">Rewards</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="addresses">Addresses</TabsTrigger>
           </TabsList>
@@ -78,6 +80,87 @@ export default function Account() {
             )}
           </TabsContent>
           
+          <TabsContent value="loyalty" className="space-y-6">
+            <div className="rounded-2xl overflow-hidden border border-border">
+              <div className="bg-gradient-to-br from-primary/10 via-primary/5 to-background p-8">
+                <div className="flex items-center gap-2 mb-3">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <span className="text-xs uppercase tracking-widest text-primary font-medium">
+                    {loyalty?.tier ?? "Bloom"} Member
+                  </span>
+                </div>
+                <h2 className="font-serif text-4xl mb-1">
+                  {loyalty?.points ?? 0} <span className="text-lg text-muted-foreground font-sans">points</span>
+                </h2>
+                <p className="text-sm text-muted-foreground capitalize">
+                  Lifetime: {loyalty?.lifetimePoints ?? 0} pts
+                </p>
+
+                {loyalty?.nextTier && (
+                  <div className="mt-6">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-2">
+                      <span>Progress to <span className="capitalize font-medium text-foreground">{loyalty.nextTier}</span></span>
+                      <span>{loyalty.pointsToNextTier} pts to go</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all"
+                        style={{
+                          width: `${Math.min(100, ((loyalty.lifetimePoints) / (loyalty.lifetimePoints + loyalty.pointsToNextTier)) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-6 grid sm:grid-cols-3 gap-4 bg-background border-t">
+                <div className="text-center p-4">
+                  <Gift className="w-6 h-6 mx-auto text-primary mb-2" />
+                  <p className="font-medium text-sm">Earn 10 pts / $1</p>
+                  <p className="text-xs text-muted-foreground">on every order</p>
+                </div>
+                <div className="text-center p-4">
+                  <TrendingUp className="w-6 h-6 mx-auto text-primary mb-2" />
+                  <p className="font-medium text-sm">Tier rewards</p>
+                  <p className="text-xs text-muted-foreground">Bloom → Glow → Radiant → Luminous</p>
+                </div>
+                <div className="text-center p-4">
+                  <Sparkles className="w-6 h-6 mx-auto text-primary mb-2" />
+                  <p className="font-medium text-sm">Member perks</p>
+                  <p className="text-xs text-muted-foreground">Early access & exclusive sets</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-serif text-xl mb-4">Recent activity</h3>
+              {loyalty && loyalty.events.length > 0 ? (
+                <div className="border border-border rounded-xl divide-y">
+                  {loyalty.events.map((ev) => (
+                    <div key={ev.id} className="p-4 flex items-center justify-between text-sm">
+                      <div>
+                        <p className="font-medium capitalize">{ev.reason.replace(/[-_]/g, " ")}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(ev.createdAt), "MMM d, yyyy")}
+                          {ev.orderNumber && ` • Order #${ev.orderNumber}`}
+                        </p>
+                      </div>
+                      <span className={`font-medium ${ev.pointsDelta >= 0 ? "text-primary" : "text-destructive"}`}>
+                        {ev.pointsDelta >= 0 ? "+" : ""}{ev.pointsDelta} pts
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-muted/20 rounded-xl border border-border">
+                  <Gift className="w-10 h-10 text-muted-foreground/50 mx-auto mb-3" />
+                  <p className="text-muted-foreground">Place your first order to start earning points.</p>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
           <TabsContent value="profile" className="space-y-8">
             <h2 className="font-serif text-2xl mb-6">Profile Details</h2>
             

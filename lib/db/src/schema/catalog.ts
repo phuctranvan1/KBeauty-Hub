@@ -59,10 +59,13 @@ export const bannersTable = pgTable("banners", {
 export const reviewsTable = pgTable("reviews", {
   id: serial("id").primaryKey(),
   productId: integer("product_id").notNull().references(() => productsTable.id, { onDelete: "cascade" }),
+  ownerKey: text("owner_key"),
   author: text("author").notNull(),
   rating: integer("rating").notNull(),
   title: text("title").notNull(),
   body: text("body").notNull(),
   skinType: text("skin_type"),
+  imageUrls: jsonb("image_urls").$type<string[]>().notNull().default([]),
+  isVerified: boolean("is_verified").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

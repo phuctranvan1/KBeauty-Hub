@@ -7,6 +7,7 @@
  */
 
 export * from "./addCartItemBody";
+export * from "./addWishlistItemBody";
 export * from "./applyPromoCodeBody";
 export * from "./banner";
 export * from "./cart";
@@ -18,18 +19,26 @@ export * from "./chatMessageBodyMessagesItem";
 export * from "./chatMessageBodyMessagesItemRole";
 export * from "./checkoutBody";
 export * from "./checkoutBodyPaymentMethod";
+export * from "./createReviewBody";
 export * from "./faq";
 export * from "./healthStatus";
 export * from "./listProducts200";
 export * from "./listProductsParams";
 export * from "./listProductsSort";
 export * from "./lookupOrderBody";
+export * from "./loyaltyAccount";
+export * from "./loyaltyEvent";
 export * from "./order";
 export * from "./orderItem";
 export * from "./orderStatus";
 export * from "./product";
 export * from "./productDetail";
+export * from "./quizRecommendBody";
+export * from "./quizRecommendBodySkinType";
+export * from "./quizResult";
+export * from "./quizRoutineStep";
 export * from "./review";
 export * from "./submitContact200";
 export * from "./submitContactBody";
 export * from "./updateCartItemBody";
+export * from "./wishlistResponse";

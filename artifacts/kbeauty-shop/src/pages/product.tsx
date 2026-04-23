@@ -13,9 +13,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Minus, Plus, Star, ShoppingBag, Check } from "lucide-react";
+import { Minus, Plus, Star, ShoppingBag, Check, ShieldCheck, ImageIcon, PenLine } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { WishlistButton } from "@/components/product/WishlistButton";
+import { ReviewForm } from "@/components/product/ReviewForm";
+import { format } from "date-fns";
 
 export default function ProductDetail() {
   const [, params] = useRoute("/shop/:slug");
@@ -37,6 +40,7 @@ export default function ProductDetail() {
 
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState("");
+  const [showReviewForm, setShowReviewForm] = useState(false);
   
   useEffect(() => {
     if (product?.imageUrl) {
@@ -183,6 +187,8 @@ export default function ProductDetail() {
                     </>
                   )}
                 </Button>
+
+                <WishlistButton productId={product.id} size="lg" />
               </div>
 
               <Accordion type="single" collapsible className="w-full border-t border-muted">
@@ -224,25 +230,73 @@ export default function ProductDetail() {
 
         {/* Reviews Section */}
         <div className="mt-32 border-t border-muted pt-16">
-          <h2 className="text-3xl font-serif font-medium mb-12 text-center">Community Reviews</h2>
-          
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+            <div>
+              <h2 className="text-3xl font-serif font-medium">Community Reviews</h2>
+              <p className="text-muted-foreground mt-2">
+                {product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"} • Average {product.rating?.toFixed(1) ?? "—"} / 5
+              </p>
+            </div>
+            <Button
+              onClick={() => setShowReviewForm((s) => !s)}
+              variant={showReviewForm ? "outline" : "default"}
+              className="rounded-none uppercase tracking-widest text-xs"
+              data-testid="button-toggle-review-form"
+            >
+              <PenLine className="w-4 h-4 mr-2" />
+              {showReviewForm ? "Close form" : "Write a review"}
+            </Button>
+          </div>
+
+          {showReviewForm && (
+            <div className="mb-12">
+              <ReviewForm
+                productId={product.id}
+                productSlug={slug}
+                onClose={() => setShowReviewForm(false)}
+              />
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {reviews?.map((review) => (
-              <div key={review.id} className="bg-muted/30 p-6 rounded-2xl">
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className={`w-4 h-4 ${i < review.rating ? "fill-primary text-primary" : "fill-muted text-muted-foreground/30"}`} />
-                  ))}
+              <div key={review.id} className="bg-muted/30 p-6 rounded-2xl flex flex-col">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className={`w-4 h-4 ${i < review.rating ? "fill-primary text-primary" : "fill-muted text-muted-foreground/30"}`} />
+                    ))}
+                  </div>
+                  {review.isVerified && (
+                    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-primary">
+                      <ShieldCheck className="w-3 h-3" /> Verified
+                    </span>
+                  )}
                 </div>
                 <h4 className="font-medium mb-2">{review.title}</h4>
-                <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{review.body}</p>
+                <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1">{review.body}</p>
+                {review.imageUrls && review.imageUrls.length > 0 && (
+                  <div className="flex gap-2 mb-4">
+                    {review.imageUrls.slice(0, 4).map((url, i) => (
+                      <a
+                        key={i}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-14 h-14 rounded overflow-hidden border bg-background"
+                      >
+                        <img src={url} alt="" className="w-full h-full object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <div className="flex items-center justify-between text-xs text-muted-foreground pt-4 border-t border-border">
                   <span className="font-medium text-foreground">{review.author}</span>
                   {review.skinType && <span>Skin: {review.skinType}</span>}
                 </div>
               </div>
             ))}
-            
+
             {(!reviews || reviews.length === 0) && (
               <div className="col-span-full text-center py-12">
                 <p className="text-muted-foreground">No reviews yet. Be the first to share your ritual.</p>

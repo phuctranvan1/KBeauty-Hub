@@ -11,6 +11,7 @@ import {
 } from "@workspace/api-zod";
 import { ensureGuestCookie, getOwnerKey } from "../lib/auth";
 import { buildCartResponse } from "../lib/cart";
+import { awardPoints } from "../lib/loyalty";
 
 const router: IRouter = Router();
 
@@ -100,6 +101,9 @@ router.post("/checkout", async (req, res): Promise<void> => {
       .set({ promoCode: null })
       .where(eq(cartsTable.id, cartRow.id));
   }
+
+  // Award loyalty points (only for signed-in users via ownerKey starting with "user:")
+  await awardPoints(ownerKey, Number(cart.total), order.orderNumber);
 
   res.json(GetOrderResponse.parse(serializeOrder(order)));
 });

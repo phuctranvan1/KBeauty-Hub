@@ -64,6 +64,20 @@ export async function buildCartResponse(ownerKey: string) {
 
   let discount = 0;
   let promoCode: string | undefined;
+  let bundleDiscount = 0;
+  let bundleLabel: string | undefined;
+
+  // Auto-applied "Build Your Routine" bundle discount
+  // 3 unique products = 10% off, 5+ unique = 15% off
+  const uniqueProductCount = lineItems.length;
+  if (uniqueProductCount >= 5) {
+    bundleDiscount = +(subtotal * 0.15).toFixed(2);
+    bundleLabel = "Routine Bundle (5+) — 15% off";
+  } else if (uniqueProductCount >= 3) {
+    bundleDiscount = +(subtotal * 0.1).toFixed(2);
+    bundleLabel = "Routine Bundle (3+) — 10% off";
+  }
+
   if (cart.promoCode) {
     const [promo] = await db
       .select()
@@ -83,6 +97,9 @@ export async function buildCartResponse(ownerKey: string) {
       }
     }
   }
+  // Combine bundle + promo discount, capped at subtotal
+  const totalDiscount = Math.min(subtotal, +(discount + bundleDiscount).toFixed(2));
+  discount = totalDiscount;
   const itemCount = lineItems.reduce((s, i) => s + i.quantity, 0);
   const shipping =
     itemCount === 0
@@ -101,5 +118,7 @@ export async function buildCartResponse(ownerKey: string) {
     total,
     itemCount,
     promoCode,
+    bundleDiscount: +bundleDiscount.toFixed(2),
+    bundleLabel,
   };
 }

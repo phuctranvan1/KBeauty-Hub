@@ -5,6 +5,10 @@ import cartRouter from "./cart";
 import ordersRouter from "./orders";
 import supportRouter from "./support";
 import chatRouter from "./chat";
+import wishlistRouter from "./wishlist";
+import loyaltyRouter from "./loyalty";
+import quizRouter from "./quiz";
+import reviewsRouter from "./reviews";
 
 const router: IRouter = Router();
 
@@ -14,5 +18,9 @@ router.use(cartRouter);
 router.use(ordersRouter);
 router.use(supportRouter);
 router.use(chatRouter);
+router.use(wishlistRouter);
+router.use(loyaltyRouter);
+router.use(quizRouter);
+router.use(reviewsRouter);
 
 export default router;

@@ -13,5 +13,7 @@ export interface Review {
   title: string;
   body: string;
   skinType?: string;
+  imageUrls?: string[];
+  isVerified?: boolean;
   createdAt: string;
 }

@@ -6,9 +6,10 @@ import {
   useGetCart, 
   getGetCartQueryKey, 
   useListCategories,
+  useListWishlist,
   getGetCartQueryOptions 
 } from "@workspace/api-client-react";
-import { ShoppingBag, Search, Menu, User, X } from "lucide-react";
+import { ShoppingBag, Search, Menu, User, X, Heart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,7 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const { data: cart } = useGetCart();
   const { data: categories } = useListCategories();
+  const { data: wishlist } = useListWishlist();
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -81,6 +83,13 @@ export function Header() {
                       </Link>
                     ))}
                   </div>
+                  <Link href="/quiz" className="text-lg font-medium flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" /> Skin Quiz
+                  </Link>
+                  <Link href="/build-routine" className="text-lg font-medium">Build Routine</Link>
+                  <Link href="/wishlist" className="text-lg font-medium flex items-center gap-2">
+                    <Heart className="h-4 w-4" /> Wishlist
+                  </Link>
                   <Link href="/about" className="text-lg font-medium">Brand Story</Link>
                   <Link href="/support" className="text-lg font-medium">Support</Link>
                 </nav>
@@ -116,6 +125,11 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
+              <Link href="/quiz" className="hover:text-primary transition-colors flex items-center gap-1">
+                <Sparkles className="h-3.5 w-3.5" />
+                Skin Quiz
+              </Link>
+              <Link href="/build-routine" className="hover:text-primary transition-colors">Build Routine</Link>
               <Link href="/about" className="hover:text-primary transition-colors">Story</Link>
               <Link href="/support" className="hover:text-primary transition-colors">Support</Link>
             </nav>
@@ -160,6 +174,18 @@ export function Header() {
                 </Button>
               </SignInButton>
             )}
+
+            <Link href="/wishlist" className="relative hidden sm:block" data-testid="link-wishlist">
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <Heart className="h-5 w-5" />
+                {wishlist && wishlist.items.length > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 rounded-full text-[10px]">
+                    {wishlist.items.length}
+                  </Badge>
+                )}
+                <span className="sr-only">Wishlist</span>
+              </Button>
+            </Link>
 
             <Link href="/cart" className="relative">
               <Button variant="ghost" size="icon" className="rounded-full">

@@ -43,3 +43,17 @@ A full-featured Korean cosmetics e-commerce web shop built on the pnpm monorepo 
 Home, Shop (filters/sort), Product detail, Category landings, Search, Cart, Checkout, Order confirmation, Account (Clerk-gated), Track (guest order lookup), Sign-in/up, About, Policy (tabbed), Contact, Support center (FAQ), 404.
 
 Floating "Sora" AI chat widget on every page.
+
+## Recent changes (April 2026)
+
+Five new shopper features shipped:
+- Wishlist: heart on product cards, /wishlist page, header badge. Per-user (Clerk) or guest cookie.
+- Skin Quiz (/quiz): 3-step wizard → personalized 5-step routine via POST /quiz/recommend.
+- Build-Your-Own Routine (/build-routine): pick one product per step, live bundle discount preview (3 = 10%, 5 = 15%). Discount auto-applied in cart.ts.
+- Reviews with photos & verified badge: ReviewForm on product detail page; backend auto-flags isVerified when reviewer has matching order.
+- Loyalty / Rewards: 10 pts per $1 at checkout (signed-in only). Tiers Bloom→Glow(500)→Radiant(2000)→Luminous(5000). New "Rewards" tab in /account.
+
+### Conventions
+- lib/api-zod/src/index.ts re-exports ONLY ./generated/api to avoid collisions with types module (zod consts share names with type aliases).
+- LoyaltyEvent fields: pointsDelta, reason, orderNumber, createdAt. LoyaltyAccount.events (not recentEvents).
+- Always declare hooks before any conditional early returns.

@@ -180,6 +180,8 @@ router.get("/reviews/:productId", async (req, res): Promise<void> => {
     title: r.title,
     body: r.body,
     skinType: r.skinType ?? undefined,
+    imageUrls: r.imageUrls ?? [],
+    isVerified: r.isVerified,
     createdAt: r.createdAt.toISOString(),
   }));
   res.json(ListReviewsResponse.parse(data));

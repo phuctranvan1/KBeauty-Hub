@@ -63,6 +63,8 @@ export interface Review {
   title: string;
   body: string;
   skinType?: string;
+  imageUrls?: string[];
+  isVerified?: boolean;
   createdAt: string;
 }
 
@@ -85,6 +87,8 @@ export interface Cart {
   total: number;
   itemCount: number;
   promoCode?: string;
+  bundleDiscount?: number;
+  bundleLabel?: string;
 }
 
 export interface OrderItem {
@@ -134,6 +138,41 @@ export interface Faq {
   answer: string;
 }
 
+export interface WishlistResponse {
+  items: Product[];
+  productIds: number[];
+}
+
+export interface LoyaltyEvent {
+  id: number;
+  pointsDelta: number;
+  reason: string;
+  orderNumber?: string;
+  createdAt: string;
+}
+
+export interface LoyaltyAccount {
+  points: number;
+  lifetimePoints: number;
+  tier: string;
+  nextTier: string;
+  pointsToNextTier: number;
+  events: LoyaltyEvent[];
+}
+
+export interface QuizRoutineStep {
+  step: string;
+  product: Product;
+}
+
+export interface QuizResult {
+  skinType: string;
+  concerns: string[];
+  goal?: string;
+  routine: QuizRoutineStep[];
+  recommendations: Product[];
+}
+
 export type ListProductsParams = {
   q?: string;
   category?: string;
@@ -160,6 +199,31 @@ export const ListProductsSort = {
 export type ListProducts200 = {
   items: Product[];
   total: number;
+};
+
+export type CreateReviewBody = {
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  author: string;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  title: string;
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
+  body: string;
+  skinType?: string;
+  imageUrls?: string[];
 };
 
 export type AddCartItemBody = {
@@ -212,6 +276,27 @@ export type SubmitContactBody = {
 
 export type SubmitContact200 = {
   ticketId?: string;
+};
+
+export type AddWishlistItemBody = {
+  productId: number;
+};
+
+export type QuizRecommendBodySkinType =
+  (typeof QuizRecommendBodySkinType)[keyof typeof QuizRecommendBodySkinType];
+
+export const QuizRecommendBodySkinType = {
+  dry: "dry",
+  oily: "oily",
+  combination: "combination",
+  normal: "normal",
+  sensitive: "sensitive",
+} as const;
+
+export type QuizRecommendBody = {
+  skinType: QuizRecommendBodySkinType;
+  concerns: string[];
+  goal?: string;
 };
 
 export type ChatMessageBodyMessagesItemRole =

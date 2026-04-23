@@ -156,9 +156,44 @@ export const ListReviewsResponseItem = zod.object({
   title: zod.string(),
   body: zod.string(),
   skinType: zod.string().optional(),
+  imageUrls: zod.array(zod.string()).optional(),
+  isVerified: zod.boolean().optional(),
   createdAt: zod.string(),
 });
 export const ListReviewsResponse = zod.array(ListReviewsResponseItem);
+
+export const CreateReviewParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const createReviewBodyAuthorMax = 80;
+
+export const createReviewBodyRatingMax = 5;
+
+export const createReviewBodyTitleMax = 120;
+
+export const createReviewBodyBodyMax = 2000;
+
+export const CreateReviewBody = zod.object({
+  author: zod.string().min(1).max(createReviewBodyAuthorMax),
+  rating: zod.number().min(1).max(createReviewBodyRatingMax),
+  title: zod.string().min(1).max(createReviewBodyTitleMax),
+  body: zod.string().min(1).max(createReviewBodyBodyMax),
+  skinType: zod.string().optional(),
+  imageUrls: zod.array(zod.string()).optional(),
+});
+
+export const CreateReviewResponse = zod.object({
+  id: zod.number(),
+  author: zod.string(),
+  rating: zod.number(),
+  title: zod.string(),
+  body: zod.string(),
+  skinType: zod.string().optional(),
+  imageUrls: zod.array(zod.string()).optional(),
+  isVerified: zod.boolean().optional(),
+  createdAt: zod.string(),
+});
 
 export const GetCartResponse = zod.object({
   items: zod.array(
@@ -179,6 +214,8 @@ export const GetCartResponse = zod.object({
   total: zod.number(),
   itemCount: zod.number(),
   promoCode: zod.string().optional(),
+  bundleDiscount: zod.number().optional(),
+  bundleLabel: zod.string().optional(),
 });
 
 export const AddCartItemBody = zod.object({
@@ -205,6 +242,8 @@ export const AddCartItemResponse = zod.object({
   total: zod.number(),
   itemCount: zod.number(),
   promoCode: zod.string().optional(),
+  bundleDiscount: zod.number().optional(),
+  bundleLabel: zod.string().optional(),
 });
 
 export const UpdateCartItemParams = zod.object({
@@ -236,6 +275,8 @@ export const UpdateCartItemResponse = zod.object({
   total: zod.number(),
   itemCount: zod.number(),
   promoCode: zod.string().optional(),
+  bundleDiscount: zod.number().optional(),
+  bundleLabel: zod.string().optional(),
 });
 
 export const RemoveCartItemParams = zod.object({
@@ -261,6 +302,8 @@ export const RemoveCartItemResponse = zod.object({
   total: zod.number(),
   itemCount: zod.number(),
   promoCode: zod.string().optional(),
+  bundleDiscount: zod.number().optional(),
+  bundleLabel: zod.string().optional(),
 });
 
 export const ApplyPromoCodeBody = zod.object({
@@ -286,6 +329,8 @@ export const ApplyPromoCodeResponse = zod.object({
   total: zod.number(),
   itemCount: zod.number(),
   promoCode: zod.string().optional(),
+  bundleDiscount: zod.number().optional(),
+  bundleLabel: zod.string().optional(),
 });
 
 export const CheckoutBody = zod.object({
@@ -448,6 +493,158 @@ export const ListFaqsResponseItem = zod.object({
   answer: zod.string(),
 });
 export const ListFaqsResponse = zod.array(ListFaqsResponseItem);
+
+export const ListWishlistResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      slug: zod.string(),
+      name: zod.string(),
+      koreanName: zod.string().optional(),
+      brand: zod.string(),
+      price: zod.number(),
+      compareAtPrice: zod.number().optional(),
+      imageUrl: zod.string(),
+      categorySlug: zod.string(),
+      skinTypes: zod.array(zod.string()).optional(),
+      concerns: zod.array(zod.string()).optional(),
+      rating: zod.number(),
+      reviewCount: zod.number(),
+      badge: zod.string().optional(),
+      isBestseller: zod.boolean().optional(),
+      isNew: zod.boolean().optional(),
+    }),
+  ),
+  productIds: zod.array(zod.number()),
+});
+
+export const AddWishlistItemBody = zod.object({
+  productId: zod.number(),
+});
+
+export const AddWishlistItemResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      slug: zod.string(),
+      name: zod.string(),
+      koreanName: zod.string().optional(),
+      brand: zod.string(),
+      price: zod.number(),
+      compareAtPrice: zod.number().optional(),
+      imageUrl: zod.string(),
+      categorySlug: zod.string(),
+      skinTypes: zod.array(zod.string()).optional(),
+      concerns: zod.array(zod.string()).optional(),
+      rating: zod.number(),
+      reviewCount: zod.number(),
+      badge: zod.string().optional(),
+      isBestseller: zod.boolean().optional(),
+      isNew: zod.boolean().optional(),
+    }),
+  ),
+  productIds: zod.array(zod.number()),
+});
+
+export const RemoveWishlistItemParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const RemoveWishlistItemResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      slug: zod.string(),
+      name: zod.string(),
+      koreanName: zod.string().optional(),
+      brand: zod.string(),
+      price: zod.number(),
+      compareAtPrice: zod.number().optional(),
+      imageUrl: zod.string(),
+      categorySlug: zod.string(),
+      skinTypes: zod.array(zod.string()).optional(),
+      concerns: zod.array(zod.string()).optional(),
+      rating: zod.number(),
+      reviewCount: zod.number(),
+      badge: zod.string().optional(),
+      isBestseller: zod.boolean().optional(),
+      isNew: zod.boolean().optional(),
+    }),
+  ),
+  productIds: zod.array(zod.number()),
+});
+
+export const GetLoyaltyResponse = zod.object({
+  points: zod.number(),
+  lifetimePoints: zod.number(),
+  tier: zod.string(),
+  nextTier: zod.string(),
+  pointsToNextTier: zod.number(),
+  events: zod.array(
+    zod.object({
+      id: zod.number(),
+      pointsDelta: zod.number(),
+      reason: zod.string(),
+      orderNumber: zod.string().optional(),
+      createdAt: zod.string(),
+    }),
+  ),
+});
+
+export const QuizRecommendBody = zod.object({
+  skinType: zod.enum(["dry", "oily", "combination", "normal", "sensitive"]),
+  concerns: zod.array(zod.string()),
+  goal: zod.string().optional(),
+});
+
+export const QuizRecommendResponse = zod.object({
+  skinType: zod.string(),
+  concerns: zod.array(zod.string()),
+  goal: zod.string().optional(),
+  routine: zod.array(
+    zod.object({
+      step: zod.string(),
+      product: zod.object({
+        id: zod.number(),
+        slug: zod.string(),
+        name: zod.string(),
+        koreanName: zod.string().optional(),
+        brand: zod.string(),
+        price: zod.number(),
+        compareAtPrice: zod.number().optional(),
+        imageUrl: zod.string(),
+        categorySlug: zod.string(),
+        skinTypes: zod.array(zod.string()).optional(),
+        concerns: zod.array(zod.string()).optional(),
+        rating: zod.number(),
+        reviewCount: zod.number(),
+        badge: zod.string().optional(),
+        isBestseller: zod.boolean().optional(),
+        isNew: zod.boolean().optional(),
+      }),
+    }),
+  ),
+  recommendations: zod.array(
+    zod.object({
+      id: zod.number(),
+      slug: zod.string(),
+      name: zod.string(),
+      koreanName: zod.string().optional(),
+      brand: zod.string(),
+      price: zod.number(),
+      compareAtPrice: zod.number().optional(),
+      imageUrl: zod.string(),
+      categorySlug: zod.string(),
+      skinTypes: zod.array(zod.string()).optional(),
+      concerns: zod.array(zod.string()).optional(),
+      rating: zod.number(),
+      reviewCount: zod.number(),
+      badge: zod.string().optional(),
+      isBestseller: zod.boolean().optional(),
+      isNew: zod.boolean().optional(),
+    }),
+  ),
+});
 
 export const ChatMessageBody = zod.object({
   messages: zod.array(

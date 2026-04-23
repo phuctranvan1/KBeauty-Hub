@@ -13,6 +13,10 @@ tags:
   - name: orders
   - name: support
   - name: chat
+  - name: wishlist
+  - name: loyalty
+  - name: quiz
+  - name: reviews
 paths:
   /healthz:
     get:
@@ -147,6 +151,36 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Review" }
+    post:
+      operationId: createReview
+      tags: [reviews]
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [author, rating, title, body]
+              properties:
+                author: { type: string, minLength: 1, maxLength: 80 }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                title: { type: string, minLength: 1, maxLength: 120 }
+                body: { type: string, minLength: 1, maxLength: 2000 }
+                skinType: { type: string }
+                imageUrls:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
 
   /cart:
     get:
@@ -368,6 +402,90 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/Faq" }
 
+  /wishlist:
+    get:
+      operationId: listWishlist
+      tags: [wishlist]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WishlistResponse" }
+    post:
+      operationId: addWishlistItem
+      tags: [wishlist]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WishlistResponse" }
+
+  /wishlist/{productId}:
+    delete:
+      operationId: removeWishlistItem
+      tags: [wishlist]
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WishlistResponse" }
+
+  /loyalty:
+    get:
+      operationId: getLoyalty
+      tags: [loyalty]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoyaltyAccount" }
+        "401":
+          description: Not signed in
+
+  /quiz/recommend:
+    post:
+      operationId: quizRecommend
+      tags: [quiz]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skinType, concerns]
+              properties:
+                skinType:
+                  type: string
+                  enum: [dry, oily, combination, normal, sensitive]
+                concerns:
+                  type: array
+                  items: { type: string }
+                goal: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuizResult" }
+
   /chat:
     post:
       operationId: chatMessage
@@ -485,6 +603,10 @@ components:
         title: { type: string }
         body: { type: string }
         skinType: { type: string }
+        imageUrls:
+          type: array
+          items: { type: string }
+        isVerified: { type: boolean }
         createdAt: { type: string }
 
     CartItem:
@@ -513,6 +635,8 @@ components:
         total: { type: number }
         itemCount: { type: integer }
         promoCode: { type: string }
+        bundleDiscount: { type: number }
+        bundleLabel: { type: string }
 
     OrderItem:
       type: object
@@ -558,3 +682,60 @@ components:
         category: { type: string }
         question: { type: string }
         answer: { type: string }
+
+    WishlistResponse:
+      type: object
+      required: [items, productIds]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Product" }
+        productIds:
+          type: array
+          items: { type: integer }
+
+    LoyaltyEvent:
+      type: object
+      required: [id, pointsDelta, reason, createdAt]
+      properties:
+        id: { type: integer }
+        pointsDelta: { type: integer }
+        reason: { type: string }
+        orderNumber: { type: string }
+        createdAt: { type: string }
+
+    LoyaltyAccount:
+      type: object
+      required: [points, lifetimePoints, tier, nextTier, pointsToNextTier, events]
+      properties:
+        points: { type: integer }
+        lifetimePoints: { type: integer }
+        tier: { type: string }
+        nextTier: { type: string }
+        pointsToNextTier: { type: integer }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/LoyaltyEvent" }
+
+    QuizRoutineStep:
+      type: object
+      required: [step, product]
+      properties:
+        step: { type: string }
+        product: { $ref: "#/components/schemas/Product" }
+
+    QuizResult:
+      type: object
+      required: [skinType, concerns, routine, recommendations]
+      properties:
+        skinType: { type: string }
+        concerns:
+          type: array
+          items: { type: string }
+        goal: { type: string }
+        routine:
+          type: array
+          items: { $ref: "#/components/schemas/QuizRoutineStep" }
+        recommendations:
+          type: array
+          items: { $ref: "#/components/schemas/Product" }

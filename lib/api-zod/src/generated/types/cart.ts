@@ -15,4 +15,6 @@ export interface Cart {
   total: number;
   itemCount: number;
   promoCode?: string;
+  bundleDiscount?: number;
+  bundleLabel?: string;
 }

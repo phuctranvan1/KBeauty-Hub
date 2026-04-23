@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star } from "lucide-react";
 import { motion } from "framer-motion";
+import { WishlistButton } from "@/components/product/WishlistButton";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   return (
@@ -36,6 +37,12 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               </Badge>
             )}
             
+            <WishlistButton
+              productId={product.id}
+              className="absolute top-2 right-2"
+              size="md"
+            />
+
             <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
               <div className="bg-white/90 backdrop-blur text-black text-center py-2 text-sm font-medium rounded-sm uppercase tracking-widest">
                 Quick View

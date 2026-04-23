@@ -18,6 +18,7 @@ import type {
 
 import type {
   AddCartItemBody,
+  AddWishlistItemBody,
   ApplyPromoCodeBody,
   Banner,
   Cart,
@@ -25,18 +26,23 @@ import type {
   ChatMessage200,
   ChatMessageBody,
   CheckoutBody,
+  CreateReviewBody,
   Faq,
   HealthStatus,
   ListProducts200,
   ListProductsParams,
   LookupOrderBody,
+  LoyaltyAccount,
   Order,
   Product,
   ProductDetail,
+  QuizRecommendBody,
+  QuizResult,
   Review,
   SubmitContact200,
   SubmitContactBody,
   UpdateCartItemBody,
+  WishlistResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -564,6 +570,87 @@ export function useListReviews<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+export const getCreateReviewUrl = (productId: number) => {
+  return `/api/reviews/${productId}`;
+};
+
+export const createReview = async (
+  productId: number,
+  createReviewBody: CreateReviewBody,
+  options?: RequestInit,
+): Promise<Review> => {
+  return customFetch<Review>(getCreateReviewUrl(productId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createReviewBody),
+  });
+};
+
+export const getCreateReviewMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReview>>,
+    TError,
+    { productId: number; data: BodyType<CreateReviewBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createReview>>,
+  TError,
+  { productId: number; data: BodyType<CreateReviewBody> },
+  TContext
+> => {
+  const mutationKey = ["createReview"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createReview>>,
+    { productId: number; data: BodyType<CreateReviewBody> }
+  > = (props) => {
+    const { productId, data } = props ?? {};
+
+    return createReview(productId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createReview>>
+>;
+export type CreateReviewMutationBody = BodyType<CreateReviewBody>;
+export type CreateReviewMutationError = ErrorType<unknown>;
+
+export const useCreateReview = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReview>>,
+    TError,
+    { productId: number; data: BodyType<CreateReviewBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createReview>>,
+  TError,
+  { productId: number; data: BodyType<CreateReviewBody> },
+  TContext
+> => {
+  return useMutation(getCreateReviewMutationOptions(options));
+};
 
 export const getGetCartUrl = () => {
   return `/api/cart`;
@@ -1456,6 +1543,380 @@ export function useListFaqs<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+export const getListWishlistUrl = () => {
+  return `/api/wishlist`;
+};
+
+export const listWishlist = async (
+  options?: RequestInit,
+): Promise<WishlistResponse> => {
+  return customFetch<WishlistResponse>(getListWishlistUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListWishlistQueryKey = () => {
+  return [`/api/wishlist`] as const;
+};
+
+export const getListWishlistQueryOptions = <
+  TData = Awaited<ReturnType<typeof listWishlist>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListWishlistQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWishlist>>> = ({
+    signal,
+  }) => listWishlist({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListWishlistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listWishlist>>
+>;
+export type ListWishlistQueryError = ErrorType<unknown>;
+
+export function useListWishlist<
+  TData = Awaited<ReturnType<typeof listWishlist>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListWishlistQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getAddWishlistItemUrl = () => {
+  return `/api/wishlist`;
+};
+
+export const addWishlistItem = async (
+  addWishlistItemBody: AddWishlistItemBody,
+  options?: RequestInit,
+): Promise<WishlistResponse> => {
+  return customFetch<WishlistResponse>(getAddWishlistItemUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addWishlistItemBody),
+  });
+};
+
+export const getAddWishlistItemMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addWishlistItem>>,
+    TError,
+    { data: BodyType<AddWishlistItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addWishlistItem>>,
+  TError,
+  { data: BodyType<AddWishlistItemBody> },
+  TContext
+> => {
+  const mutationKey = ["addWishlistItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addWishlistItem>>,
+    { data: BodyType<AddWishlistItemBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addWishlistItem(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddWishlistItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addWishlistItem>>
+>;
+export type AddWishlistItemMutationBody = BodyType<AddWishlistItemBody>;
+export type AddWishlistItemMutationError = ErrorType<unknown>;
+
+export const useAddWishlistItem = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addWishlistItem>>,
+    TError,
+    { data: BodyType<AddWishlistItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addWishlistItem>>,
+  TError,
+  { data: BodyType<AddWishlistItemBody> },
+  TContext
+> => {
+  return useMutation(getAddWishlistItemMutationOptions(options));
+};
+
+export const getRemoveWishlistItemUrl = (productId: number) => {
+  return `/api/wishlist/${productId}`;
+};
+
+export const removeWishlistItem = async (
+  productId: number,
+  options?: RequestInit,
+): Promise<WishlistResponse> => {
+  return customFetch<WishlistResponse>(getRemoveWishlistItemUrl(productId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveWishlistItemMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeWishlistItem>>,
+    TError,
+    { productId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeWishlistItem>>,
+  TError,
+  { productId: number },
+  TContext
+> => {
+  const mutationKey = ["removeWishlistItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeWishlistItem>>,
+    { productId: number }
+  > = (props) => {
+    const { productId } = props ?? {};
+
+    return removeWishlistItem(productId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveWishlistItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeWishlistItem>>
+>;
+
+export type RemoveWishlistItemMutationError = ErrorType<unknown>;
+
+export const useRemoveWishlistItem = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeWishlistItem>>,
+    TError,
+    { productId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeWishlistItem>>,
+  TError,
+  { productId: number },
+  TContext
+> => {
+  return useMutation(getRemoveWishlistItemMutationOptions(options));
+};
+
+export const getGetLoyaltyUrl = () => {
+  return `/api/loyalty`;
+};
+
+export const getLoyalty = async (
+  options?: RequestInit,
+): Promise<LoyaltyAccount> => {
+  return customFetch<LoyaltyAccount>(getGetLoyaltyUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLoyaltyQueryKey = () => {
+  return [`/api/loyalty`] as const;
+};
+
+export const getGetLoyaltyQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLoyalty>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLoyalty>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLoyaltyQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLoyalty>>> = ({
+    signal,
+  }) => getLoyalty({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLoyalty>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetLoyaltyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLoyalty>>
+>;
+export type GetLoyaltyQueryError = ErrorType<void>;
+
+export function useGetLoyalty<
+  TData = Awaited<ReturnType<typeof getLoyalty>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLoyalty>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLoyaltyQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getQuizRecommendUrl = () => {
+  return `/api/quiz/recommend`;
+};
+
+export const quizRecommend = async (
+  quizRecommendBody: QuizRecommendBody,
+  options?: RequestInit,
+): Promise<QuizResult> => {
+  return customFetch<QuizResult>(getQuizRecommendUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(quizRecommendBody),
+  });
+};
+
+export const getQuizRecommendMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof quizRecommend>>,
+    TError,
+    { data: BodyType<QuizRecommendBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof quizRecommend>>,
+  TError,
+  { data: BodyType<QuizRecommendBody> },
+  TContext
+> => {
+  const mutationKey = ["quizRecommend"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof quizRecommend>>,
+    { data: BodyType<QuizRecommendBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return quizRecommend(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type QuizRecommendMutationResult = NonNullable<
+  Awaited<ReturnType<typeof quizRecommend>>
+>;
+export type QuizRecommendMutationBody = BodyType<QuizRecommendBody>;
+export type QuizRecommendMutationError = ErrorType<unknown>;
+
+export const useQuizRecommend = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof quizRecommend>>,
+    TError,
+    { data: BodyType<QuizRecommendBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof quizRecommend>>,
+  TError,
+  { data: BodyType<QuizRecommendBody> },
+  TContext
+> => {
+  return useMutation(getQuizRecommendMutationOptions(options));
+};
 
 export const getChatMessageUrl = () => {
   return `/api/chat`;

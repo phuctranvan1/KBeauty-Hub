@@ -21,6 +21,9 @@ import Track from "@/pages/track";
 import Policy from "@/pages/policy";
 import Contact from "@/pages/contact";
 import Support from "@/pages/support";
+import Wishlist from "@/pages/wishlist";
+import Quiz from "@/pages/quiz";
+import BuildRoutine from "@/pages/build-routine";
 import NotFound from "@/pages/not-found";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -187,6 +190,9 @@ function ClerkProviderWithRoutes() {
             <Route path="/policy" component={Policy} />
             <Route path="/contact" component={Contact} />
             <Route path="/support" component={Support} />
+            <Route path="/wishlist" component={Wishlist} />
+            <Route path="/quiz" component={Quiz} />
+            <Route path="/build-routine" component={BuildRoutine} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             <Route component={NotFound} />
